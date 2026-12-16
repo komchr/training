@@ -573,7 +573,7 @@ document.addEventListener('visibilitychange',function(){
 
 if(cache.at)render();else render();
 refresh();
-if(!DEMO&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+if('serviceWorker' in navigator)navigator.serviceWorker.getRegistrations().then(function(rs){rs.forEach(function(r){r.unregister();});}).catch(function(){}); // Offline-Speicher abgeschaltet
 })();
 </script>
 </body>
