@@ -1,0 +1,580 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Training">
+<meta name="theme-color" content="#ECEFF3" media="(prefers-color-scheme: light)">
+<meta name="theme-color" content="#10161D" media="(prefers-color-scheme: dark)">
+<title>Training</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" type="image/png" href="icon-192.png">
+<style>
+@font-face{font-family:"Barlow";font-weight:400;font-display:swap;src:url(fonts/barlow-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow";font-weight:600;font-display:swap;src:url(fonts/barlow-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:600;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:"Barlow Semi Condensed";font-weight:700;font-display:swap;src:url(fonts/barlow-semi-condensed-latin-700-normal.woff2) format("woff2")}
+:root{
+  --paper:#ECEFF3;--surface:#FFFFFF;--ink:#18202B;--muted:#5F6B7A;--line:#D6DCE3;
+  --accent:#2B59C3;--s2:#C2569B;--ok:#23824F;--warn:#C98A12;--bad:#C23B2A;--off:#B9C1CB;
+  --okbg:#E3F2EA;--warnbg:#FBF1DC;--badbg:#F9E4E1;--nonebg:#E4E8ED;
+  --cond:"Barlow Semi Condensed","Arial Narrow",-apple-system,sans-serif;
+  --body:"Barlow",-apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;
+}
+@media (prefers-color-scheme:dark){:root{
+  --paper:#10161D;--surface:#1A222C;--ink:#E8EDF2;--muted:#93A0AE;--line:#2A3542;
+  --accent:#7FA2F0;--s2:#E58AC2;--ok:#4CC38A;--warn:#E9B341;--bad:#EF6F5E;--off:#3A4654;
+  --okbg:#163126;--warnbg:#33290F;--badbg:#3A1C18;--nonebg:#202934;
+}}
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--paper);color:var(--ink);font-family:var(--body);font-size:17px;line-height:1.45;
+  -webkit-text-size-adjust:100%;-webkit-tap-highlight-color:transparent}
+button{font:inherit;color:inherit;background:none;border:0;padding:0;cursor:pointer}
+button:focus-visible,summary:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:6px}
+.num{font-family:var(--cond);font-variant-numeric:tabular-nums}
+
+/* Kopf */
+.top{position:sticky;top:0;z-index:5;background:var(--paper);padding:calc(env(safe-area-inset-top) + 10px) 18px 8px;
+  display:flex;align-items:flex-end;gap:10px}
+.top h1{flex:1;margin:0;font-family:var(--cond);font-weight:700;font-size:30px;line-height:1.05;letter-spacing:-.01em}
+.top h1 small{display:block;font-family:var(--body);font-weight:400;font-size:14px;color:var(--muted);letter-spacing:0;margin-bottom:2px}
+.iconbtn{width:40px;height:40px;border-radius:20px;display:grid;place-items:center;color:var(--muted)}
+.iconbtn:active{background:var(--line)}
+.iconbtn svg{width:22px;height:22px}
+.iconbtn.spin svg{animation:spin 1s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){.iconbtn.spin svg{animation:none}}
+.status{margin:0 18px 6px;font-size:13px;color:var(--muted);min-height:1em}
+.status.err{color:var(--bad)}
+
+main{padding:0 0 calc(env(safe-area-inset-bottom) + 84px)}
+.view{display:none}.view.active{display:block}
+section{margin:0 14px 22px}
+h2{font-family:var(--cond);font-weight:600;font-size:21px;margin:0 4px 8px;letter-spacing:-.005em}
+.sub{color:var(--muted);font-size:14px}
+.panel{background:var(--surface);border-radius:14px;padding:14px 16px}
+
+/* Morgenampel */
+.signal{border-radius:20px;padding:18px 18px 16px;display:grid;grid-template-columns:auto 1fr;gap:4px 18px;align-items:center}
+.signal.ok{background:var(--okbg)}.signal.warn{background:var(--warnbg)}.signal.bad{background:var(--badbg)}.signal.none{background:var(--nonebg)}
+.lamp{grid-row:span 2;width:34px;padding:6px 0;border-radius:17px;background:#20262E;display:flex;flex-direction:column;align-items:center;gap:6px}
+.lamp i{width:22px;height:22px;border-radius:50%;background:#3A424C}
+.signal.bad .lamp i:nth-child(1){background:#F0503C;box-shadow:0 0 12px #F0503C}
+.signal.warn .lamp i:nth-child(2){background:#F5B524;box-shadow:0 0 12px #F5B524}
+.signal.ok .lamp i:nth-child(3){background:#3CCB7F;box-shadow:0 0 12px #3CCB7F}
+.verdict{font-family:var(--cond);font-weight:700;font-size:34px;line-height:1;letter-spacing:-.015em}
+.signal.ok .verdict{color:var(--ok)}.signal.warn .verdict{color:var(--warn)}.signal.bad .verdict{color:var(--bad)}
+.rule{font-size:15px;line-height:1.35;color:var(--ink);opacity:.85}
+.vals{grid-column:1/-1;display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px;padding-top:12px;border-top:1px solid rgba(127,127,127,.22)}
+.val b{display:block;font-family:var(--cond);font-weight:600;font-size:30px;line-height:1;font-variant-numeric:tabular-nums}
+.val span{font-size:13px;color:var(--muted)}
+.val em{font-style:normal;font-size:13px;color:var(--muted);display:block}
+
+/* Einheiten */
+.unit{background:var(--surface);border-radius:14px;padding:14px 16px;margin-bottom:10px;border-left:5px solid var(--accent)}
+.unit.k-kraft{border-left-color:var(--s2)}.unit.k-run{border-left-color:var(--ok)}.unit.k-note{border-left-color:var(--off)}
+.unit .kind{font-size:13px;color:var(--muted)}
+.unit h3{margin:2px 0 6px;font-family:var(--cond);font-weight:600;font-size:21px;line-height:1.15}
+.desc{white-space:pre-wrap;overflow-wrap:anywhere;font-size:16px;line-height:1.45}
+.desc.clamp{display:-webkit-box;-webkit-line-clamp:5;-webkit-box-orient:vertical;overflow:hidden}
+.more{margin-top:6px;color:var(--accent);font-weight:600;font-size:15px;padding:4px 0}
+.done{display:flex;gap:12px;align-items:baseline;flex-wrap:wrap;font-size:15px;color:var(--muted)}
+.done b{color:var(--ink);font-family:var(--cond);font-weight:600;font-size:19px}
+.empty{color:var(--muted);font-size:15px;padding:4px 4px}
+
+.form{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.form .val b{font-size:26px}
+
+/* Woche */
+.weeknav{display:flex;align-items:center;gap:6px;margin:0 14px 12px}
+.weeknav .t{flex:1;text-align:center}
+.weeknav .t b{display:block;font-family:var(--cond);font-weight:600;font-size:21px;line-height:1.1}
+.weeknav .t span{font-size:14px;color:var(--muted)}
+.weeknav button{width:44px;height:44px;border-radius:22px;display:grid;place-items:center;color:var(--accent)}
+.weeknav button:active{background:var(--line)}
+.weeknav svg{width:22px;height:22px}
+.wsum{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:0 14px 16px}
+.wsum .val b{font-size:28px}
+.days{margin:0 14px 22px;background:var(--surface);border-radius:14px;overflow:hidden}
+.day{border-top:1px solid var(--line)}
+.day:first-child{border-top:0}
+.day>summary{list-style:none;display:grid;grid-template-columns:48px 1fr auto;gap:10px;align-items:center;padding:12px 14px;cursor:pointer}
+.day>summary::-webkit-details-marker{display:none}
+.day .d{text-align:center;line-height:1.05}
+.day .d b{display:block;font-family:var(--cond);font-weight:700;font-size:22px}
+.day .d span{font-size:12px;color:var(--muted)}
+.day.today .d b{color:var(--accent)}
+.day.today{background:linear-gradient(90deg,color-mix(in srgb,var(--accent) 9%,transparent),transparent 60%)}
+.day .what{min-width:0}
+.day .what div{white-space:nowrap;overflow:hidden;text-overflow:ellipsis;font-size:16px}
+.day .what .note{color:var(--muted)}
+.day .what .act{font-size:14px;color:var(--muted)}
+.mark{width:26px;height:26px;border-radius:13px;display:grid;place-items:center;font-size:15px;font-weight:600}
+.mark.y{background:var(--ok);color:#fff}
+.mark.n{border:2px solid var(--line)}
+.mark.r{background:transparent;color:var(--muted)}
+.day .body{padding:0 14px 14px 72px}
+.day .body h4{margin:8px 0 2px;font-family:var(--cond);font-weight:600;font-size:18px}
+.day .body .desc{font-size:15px}
+
+/* Übersicht */
+.stone{display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.stone svg{width:86px;height:auto}
+.stone .big{font-family:var(--cond);font-weight:700;font-size:44px;line-height:1;font-variant-numeric:tabular-nums}
+.stone .big small{font-size:20px;font-weight:600;color:var(--muted);margin-left:4px}
+.track{position:relative;height:12px;border-radius:6px;background:var(--line);margin:16px 0 6px;overflow:visible}
+.track .fill{position:absolute;left:0;top:0;bottom:0;border-radius:6px;background:var(--accent)}
+.track .soll{position:absolute;top:-5px;bottom:-5px;width:3px;border-radius:2px;background:var(--ink)}
+.legend{display:flex;justify-content:space-between;font-size:13px;color:var(--muted)}
+.split{display:flex;gap:16px;flex-wrap:wrap;margin-top:10px;font-size:14px;color:var(--muted)}
+.split b{color:var(--ink);font-family:var(--cond);font-weight:600;font-size:18px}
+.chart{position:relative}
+.chart svg{display:block;width:100%;height:auto;overflow:visible;touch-action:pan-y}
+.chart .grid line{stroke:var(--line);stroke-width:1}
+.chart text{fill:var(--muted);font-family:var(--body);font-size:11px}
+.chart .lbl{font-family:var(--cond);font-weight:600;font-size:13px;fill:var(--ink)}
+.tip{position:absolute;top:0;pointer-events:none;background:var(--ink);color:var(--paper);font-size:13px;line-height:1.35;
+  padding:6px 9px;border-radius:8px;white-space:nowrap;transform:translateX(-50%);display:none;z-index:2}
+.keyrow{display:flex;gap:14px;font-size:13px;color:var(--muted);margin:2px 4px 6px}
+.keyrow i{display:inline-block;width:14px;height:3px;border-radius:2px;vertical-align:middle;margin-right:5px}
+
+/* Leiste unten */
+.tabs{position:fixed;left:0;right:0;bottom:0;z-index:6;display:grid;grid-template-columns:repeat(3,1fr);
+  background:color-mix(in srgb,var(--surface) 92%,transparent);-webkit-backdrop-filter:blur(14px);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line);padding:6px 8px calc(env(safe-area-inset-bottom) + 6px)}
+.tabs button{display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 0;color:var(--muted);font-size:12px;font-weight:600;border-radius:10px}
+.tabs button svg{width:24px;height:24px}
+.tabs button[aria-selected=true]{color:var(--accent)}
+
+/* Einstellungen */
+dialog{border:0;border-radius:18px;padding:0;width:min(92vw,440px);background:var(--surface);color:var(--ink)}
+dialog::backdrop{background:rgba(10,14,20,.45)}
+dialog form{padding:20px}
+dialog h2{margin:0 0 12px}
+label{display:block;font-size:14px;color:var(--muted);margin:12px 0 4px}
+input{width:100%;font:inherit;font-size:18px;color:var(--ink);background:var(--paper);border:1px solid var(--line);border-radius:10px;padding:10px 12px}
+.btns{display:flex;gap:10px;margin-top:18px}
+.btns button{flex:1;padding:12px;border-radius:12px;background:var(--line);font-weight:600}
+.btns button.pri{background:var(--accent);color:#fff}
+.hint{font-size:14px;color:var(--muted);margin:10px 0 0}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1 id="title"><small id="kicker"></small><span id="htitle">Heute</span></h1>
+  <button class="iconbtn" id="btnReload" aria-label="Neu laden"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg></button>
+  <button class="iconbtn" id="btnSettings" aria-label="Einstellungen"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3H9a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5 1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8V9a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/></svg></button>
+</header>
+<p class="status" id="status" role="status"></p>
+
+<main>
+  <div class="view active" id="v-heute">
+    <section><div class="signal none" id="signal"></div></section>
+    <section><h2>Geplant</h2><div id="plan"></div></section>
+    <section><h2>Erledigt</h2><div id="doneToday"></div></section>
+    <section><h2>Fitness und Form</h2><div class="panel form" id="formRow"></div></section>
+  </div>
+
+  <div class="view" id="v-woche">
+    <div class="weeknav">
+      <button id="wPrev" aria-label="Vorige Woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <div class="t"><b id="wTitle"></b><span id="wRange"></span></div>
+      <button id="wNext" aria-label="Nächste Woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="wsum" id="wSum"></div>
+    <div class="days" id="days"></div>
+  </div>
+
+  <div class="view" id="v-uebersicht">
+    <section><h2 id="yTitle">Rad-Kilometer</h2><div class="panel" id="yearKm"></div></section>
+    <section><h2>Rad-Kilometer pro Monat</h2><div class="panel chart" id="cMonths"></div></section>
+    <section><h2>Fitness und Ermüdung</h2><div class="panel"><div class="keyrow"><span><i style="background:var(--accent)"></i>Fitness</span><span><i style="background:var(--s2)"></i>Ermüdung</span></div><div class="chart" id="cFit"></div></div></section>
+    <section><h2>Ruhepuls</h2><div class="panel"><div class="keyrow"><span>Punkte: Tageswert · Linie: 7-Tage-Schnitt · gestrichelt: Grenze 48</span></div><div class="chart" id="cRhr"></div></div></section>
+    <section><h2>HRV</h2><div class="panel"><div class="keyrow"><span>Punkte: Tageswert · Linie: 7-Tage-Schnitt · gestrichelt: Grenze 40</span></div><div class="chart" id="cHrv"></div></div></section>
+  </div>
+</main>
+
+<nav class="tabs" role="tablist">
+  <button role="tab" aria-selected="true" data-v="heute"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M2 12h2M20 12h2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>Heute</button>
+  <button role="tab" aria-selected="false" data-v="woche"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4.5" width="18" height="16" rx="3"/><path d="M3 9.5h18M8 3v3M16 3v3"/></svg>Woche</button>
+  <button role="tab" aria-selected="false" data-v="uebersicht"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 20h18"/><path d="M4 16l5-6 4 3 7-8"/></svg>Übersicht</button>
+</nav>
+
+<dialog id="dlg">
+  <form method="dialog" id="setForm">
+    <h2>Verbindung zu intervals.icu</h2>
+    <label for="fAth">Athleten-ID (z. B. i123456)</label>
+    <input id="fAth" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <label for="fKey">API-Schlüssel</label>
+    <input id="fKey" type="password" autocomplete="off" autocapitalize="off" spellcheck="false">
+    <p class="hint">Beides steht in intervals.icu unter Einstellungen → Developer Settings, ganz unten. Es bleibt nur auf diesem Gerät gespeichert und gilt auch für den Training-Button der Uhr.</p>
+    <label for="fGoal">Jahresziel Rad (km)</label>
+    <input id="fGoal" type="number" inputmode="numeric" min="0" step="500">
+    <div class="btns"><button value="cancel" formnovalidate>Abbrechen</button><button value="save" class="pri" id="fSave">Speichern</button></div>
+  </form>
+</dialog>
+
+<script>
+(function(){
+'use strict';
+var $=function(id){return document.getElementById(id);};
+function load(k,d){try{var v=localStorage.getItem(k);return v?JSON.parse(v):d;}catch(e){return d;}}
+function save(k,v){try{localStorage.setItem(k,JSON.stringify(v));}catch(e){}}
+var KEY_I='intervalltimer.icu.v1', KEY_C='training.cache.v1', KEY_G='training.ziel.v1';
+var icu=Object.assign({ath:'',key:''},load(KEY_I,{}));
+var goal=load(KEY_G,10000);
+var DEMO=window.TRAINING_DEMO||null;
+
+/* ---------- Datum ---------- */
+function pad(n){return (n<10?'0':'')+n;}
+function iso(d){return d.getFullYear()+'-'+pad(d.getMonth()+1)+'-'+pad(d.getDate());}
+function parse(s){var p=s.slice(0,10).split('-');return new Date(+p[0],p[1]-1,+p[2]);}
+function addDays(d,n){var x=new Date(d);x.setDate(x.getDate()+n);return x;}
+function monday(d){var x=new Date(d.getFullYear(),d.getMonth(),d.getDate());var wd=(x.getDay()+6)%7;return addDays(x,-wd);}
+function kw(d){var t=new Date(Date.UTC(d.getFullYear(),d.getMonth(),d.getDate()));var dn=t.getUTCDay()||7;t.setUTCDate(t.getUTCDate()+4-dn);
+  var y0=new Date(Date.UTC(t.getUTCFullYear(),0,1));return Math.ceil(((t-y0)/864e5+1)/7);}
+var WD=['Sonntag','Montag','Dienstag','Mittwoch','Donnerstag','Freitag','Samstag'];
+var WDS=['So','Mo','Di','Mi','Do','Fr','Sa'];
+var MON=['Jänner','Februar','März','April','Mai','Juni','Juli','August','September','Oktober','November','Dezember'];
+var MONS=['J','F','M','A','M','J','J','A','S','O','N','D'];
+function longDate(d){return WD[d.getDay()]+', '+d.getDate()+'. '+MON[d.getMonth()];}
+function dur(sec){if(!sec)return '';var m=Math.round(sec/60),h=Math.floor(m/60);return h?h+':'+pad(m%60)+' h':m+' min';}
+function fmt(n,dec){return n==null||isNaN(n)?'–':Number(n).toLocaleString('de-AT',{minimumFractionDigits:dec||0,maximumFractionDigits:dec||0});}
+var today=new Date();today=new Date(today.getFullYear(),today.getMonth(),today.getDate());
+
+/* ---------- Sportarten ---------- */
+function kind(t,cat){
+  if(cat==='NOTE')return {k:'note',n:'Notiz'};
+  switch(t){
+    case 'Ride':return {k:'bike',n:'Rad draußen'};
+    case 'VirtualRide':return {k:'bike',n:'Rad indoor'};
+    case 'GravelRide':return {k:'bike',n:'Gravel'};
+    case 'MountainBikeRide':return {k:'bike',n:'Mountainbike'};
+    case 'Run':case 'VirtualRun':return {k:'run',n:'Laufen'};
+    case 'WeightTraining':return {k:'kraft',n:'Kraft'};
+    case 'Rowing':case 'VirtualRow':return {k:'row',n:'Rudern'};
+    case 'Walk':case 'Hike':return {k:'walk',n:'Gehen'};
+    default:return {k:'other',n:t||'Einheit'};
+  }
+}
+function isBike(t){return t==='Ride'||t==='VirtualRide'||t==='GravelRide'||t==='MountainBikeRide';}
+
+/* ---------- Daten holen ---------- */
+var cache=Object.assign({at:0,well:[],acts:[],actsFrom:'',events:{}},load(KEY_C,{}));
+function inRange(s,a,b){s=s.slice(0,10);return s>=a&&s<=b;}
+function api(path,params){
+  if(DEMO){
+    var src=path==='wellness'?DEMO.well:path==='activities'?DEMO.acts:DEMO.events;
+    return Promise.resolve(src.filter(function(x){return inRange(x.id||x.start_date_local,params.oldest,params.newest);}));
+  }
+  var q=Object.keys(params).map(function(k){return k+'='+encodeURIComponent(params[k]);}).join('&');
+  return fetch('https://intervals.icu/api/v1/athlete/'+encodeURIComponent(icu.ath)+'/'+path+'?'+q,
+    {headers:{'Authorization':'Basic '+btoa('API_KEY:'+icu.key)}})
+    .then(function(r){if(!r.ok)throw new Error(r.status===401||r.status===403?'auth':'http');return r.json();});
+}
+function slimAct(a){return {id:a.id,start_date_local:a.start_date_local,type:a.type,name:a.name,moving_time:a.moving_time,
+  distance:a.distance,icu_training_load:a.icu_training_load,average_heartrate:a.average_heartrate,icu_average_watts:a.icu_average_watts};}
+function slimEv(e){return {start_date_local:e.start_date_local,category:e.category,type:e.type,name:e.name,description:e.description,moving_time:e.moving_time};}
+function slimWell(w){return {id:w.id,restingHR:w.restingHR,hrv:w.hrv,sleepSecs:w.sleepSecs,ctl:w.ctl,atl:w.atl};}
+function mergeActs(list){
+  var m={};cache.acts.concat(list).forEach(function(a){m[a.start_date_local.slice(0,16)+a.type]=a;}); // doppelte Uploads (gleiche Startzeit) nur einmal zählen
+  cache.acts=Object.keys(m).map(function(k){return m[k];}).sort(function(a,b){return a.start_date_local<b.start_date_local?-1:1;});
+}
+var busy=false;
+function setStatus(t,err){$('status').textContent=t||'';$('status').className='status'+(err?' err':'');}
+function ready(){return DEMO||(icu.ath&&icu.key);}
+function refresh(){
+  if(!ready()){setStatus('Noch nicht verbunden: oben rechts beim Zahnrad Athleten-ID und API-Schlüssel eintragen.',true);render();return;}
+  if(busy)return;busy=true;$('btnReload').classList.add('spin');
+  var t=iso(today),y0=today.getFullYear()+'-01-01',m=monday(today);
+  var actsFrom=iso(addDays(m,-7))<y0?iso(addDays(m,-7)):y0;
+  var wk=iso(m);
+  Promise.all([
+    api('wellness',{oldest:iso(addDays(today,-90)),newest:t}),
+    api('activities',{oldest:actsFrom,newest:t}),
+    api('events',{oldest:wk,newest:iso(addDays(m,6))})
+  ]).then(function(r){
+    cache.well=r[0].map(slimWell);cache.acts=[];mergeActs(r[1].map(slimAct));cache.actsFrom=actsFrom;
+    cache.events={};cache.events[wk]=r[2].map(slimEv);cache.at=Date.now();save(KEY_C,cache);
+    setStatus(DEMO?'Vorschau mit Beispieldaten':'');render();
+  }).catch(function(e){
+    setStatus(e&&e.message==='auth'?'intervals.icu lehnt ab: Athleten-ID oder API-Schlüssel prüfen.':
+      'Keine Verbindung zu intervals.icu.'+(cache.at?' Angezeigt wird der Stand von '+new Date(cache.at).toLocaleString('de-AT',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'})+'.':''),true);
+    render();
+  }).then(function(){busy=false;$('btnReload').classList.remove('spin');});
+}
+function loadWeek(m){
+  var wk=iso(m);if(cache.events[wk]||!ready())return;
+  var end=iso(addDays(m,6)),jobs=[api('events',{oldest:wk,newest:end})];
+  if(!cache.actsFrom||wk<cache.actsFrom)jobs.push(api('activities',{oldest:wk,newest:end}));
+  Promise.all(jobs).then(function(r){
+    cache.events[wk]=r[0].map(slimEv);if(r[1])mergeActs(r[1].map(slimAct));save(KEY_C,cache);renderWeek();
+  }).catch(function(){setStatus('Diese Woche konnte nicht geladen werden.',true);});
+}
+
+/* ---------- Helfer ---------- */
+function el(tag,cls,txt){var e=document.createElement(tag);if(cls)e.className=cls;if(txt!=null)e.textContent=txt;return e;}
+function actsOn(day){return cache.acts.filter(function(a){return a.start_date_local.slice(0,10)===day;});}
+function wellOn(day){for(var i=0;i<cache.well.length;i++)if(cache.well[i].id===day)return cache.well[i];return null;}
+function avg(arr){arr=arr.filter(function(v){return v!=null;});return arr.length?arr.reduce(function(a,b){return a+b;},0)/arr.length:null;}
+function actLine(a){
+  var p=[];
+  if(a.moving_time)p.push('<b>'+dur(a.moving_time)+'</b>');
+  if(a.distance&&a.distance>300)p.push('<b>'+fmt(a.distance/1000,1)+'</b> km');
+  if(a.average_heartrate)p.push('<b>'+Math.round(a.average_heartrate)+'</b> Puls');
+  if(a.icu_average_watts)p.push('<b>'+Math.round(a.icu_average_watts)+'</b> W');
+  if(a.icu_training_load)p.push('Load <b>'+Math.round(a.icu_training_load)+'</b>');
+  return p.map(function(s){return '<span>'+s+'</span>';}).join('');
+}
+function unitCard(title,kd,sub,desc,actsHtml){
+  var u=el('div','unit k-'+kd.k);
+  u.appendChild(el('div','kind',kd.n+(sub?' · '+sub:'')));
+  u.appendChild(el('h3',null,title));
+  if(desc){
+    var d=el('div','desc clamp',desc);u.appendChild(d);
+    requestAnimationFrame(function(){
+      if(d.scrollHeight>d.clientHeight+2){
+        var b=el('button','more','Ganzen Text zeigen');
+        b.onclick=function(){var c=d.classList.toggle('clamp');b.textContent=c?'Ganzen Text zeigen':'Weniger zeigen';};
+        u.appendChild(b);
+      }
+    });
+  }
+  if(actsHtml){var x=el('div','done');x.innerHTML=actsHtml;u.appendChild(x);}
+  return u;
+}
+
+/* ---------- Heute ---------- */
+function renderToday(){
+  var t=iso(today),w=wellOn(t),s=$('signal');
+  var cls='none',verdict='Noch keine Morgenwerte',rule='Sobald Ruhepuls und HRV von heute in intervals.icu sind, steht hier die Ampel.';
+  if(w&&w.restingHR&&w.hrv){
+    if(w.restingHR>=51){cls='bad';verdict='Heute locker';rule='Ruhepuls ab 51: harte Einheit verschieben, höchstens locker bewegen.';}
+    else if(w.restingHR<=48&&w.hrv>=40){cls='ok';verdict='Intensität passt';rule='Ruhepuls bis 48 und HRV ab 40: Einheit wie geplant.';}
+    else{cls='warn';verdict='Etwas zurücknehmen';rule=(w.hrv<40?'HRV unter 40':'Ruhepuls 49–50')+': harte Einheit kürzen oder weniger Sätze.';}
+  }
+  s.className='signal '+cls;s.innerHTML='';
+  var lamp=el('div','lamp');lamp.innerHTML='<i></i><i></i><i></i>';lamp.setAttribute('aria-hidden','true');s.appendChild(lamp);
+  s.appendChild(el('div','verdict',verdict));s.appendChild(el('div','rule',rule));
+  var last7=cache.well.filter(function(x){return x.id<t&&x.id>=iso(addDays(today,-7));});
+  var vals=el('div','vals');
+  function val(v,label,cmp){var d=el('div','val');d.innerHTML='<b>'+v+'</b><span>'+label+'</span>'+(cmp?'<em>'+cmp+'</em>':'');vals.appendChild(d);}
+  var ar=avg(last7.map(function(x){return x.restingHR;})),ah=avg(last7.map(function(x){return x.hrv;})),as=avg(last7.map(function(x){return x.sleepSecs;}));
+  val(w&&w.restingHR?w.restingHR:'–','Ruhepuls',ar?'Woche Ø '+fmt(ar):'');
+  val(w&&w.hrv?Math.round(w.hrv):'–','HRV',ah?'Woche Ø '+fmt(ah):'');
+  val(w&&w.sleepSecs?dur(w.sleepSecs).replace(' h',''):'–','Schlaf',as?'Woche Ø '+dur(as).replace(' h',''):'');
+  s.appendChild(vals);
+
+  var p=$('plan');p.innerHTML='';
+  var evs=(cache.events[iso(monday(today))]||[]).filter(function(e){return e.start_date_local.slice(0,10)===t;});
+  if(!evs.length)p.appendChild(el('p','empty','Heute ist nichts geplant.'));
+  evs.forEach(function(e){p.appendChild(unitCard(e.name||'Einheit',kind(e.type,e.category),e.moving_time?'ca. '+dur(e.moving_time):'',e.description));});
+
+  var d=$('doneToday');d.innerHTML='';
+  var acts=actsOn(t);
+  if(!acts.length)d.appendChild(el('p','empty','Heute noch nichts aufgezeichnet.'));
+  acts.forEach(function(a){var tm=a.start_date_local.slice(11,16);d.appendChild(unitCard(a.name||'Aktivität',kind(a.type),tm+' Uhr','',actLine(a)));});
+
+  var f=$('formRow');f.innerHTML='';
+  var lw=null;for(var i=cache.well.length-1;i>=0;i--){if(cache.well[i].ctl!=null){lw=cache.well[i];break;}}
+  if(lw){
+    var form=lw.ctl-lw.atl,fl=form>5?'frisch':form>=-10?'ausgeglichen':form>=-30?'im Training':'überlastet';
+    [[fmt(lw.ctl),'Fitness'],[fmt(lw.atl),'Ermüdung'],[(form>0?'+':'')+fmt(form),'Form · '+fl]].forEach(function(v){
+      var x=el('div','val');x.innerHTML='<b>'+v[0]+'</b><span>'+v[1]+'</span>';f.appendChild(x);});
+  } else f.appendChild(el('p','empty','Noch keine Daten.'));
+}
+
+/* ---------- Woche ---------- */
+var weekStart=monday(today);
+function renderWeek(){
+  var m=weekStart,wk=iso(m),end=addDays(m,6);
+  $('wTitle').textContent=(iso(m)===iso(monday(today))?'Diese Woche':'KW '+kw(m));
+  $('wRange').textContent=m.getDate()+'. '+(m.getMonth()!==end.getMonth()?MON[m.getMonth()]+' ':'')+'– '+end.getDate()+'. '+MON[end.getMonth()]+' · KW '+kw(m);
+  var evs=cache.events[wk];
+  if(!evs){loadWeek(m);}
+  evs=evs||[];
+  var acts=cache.acts.filter(function(a){return inRange(a.start_date_local,wk,iso(end));});
+  var secs=0,km=0,load=0;acts.forEach(function(a){secs+=a.moving_time||0;if(isBike(a.type))km+=(a.distance||0)/1000;load+=a.icu_training_load||0;});
+  var planSecs=0;evs.forEach(function(e){if(e.category==='WORKOUT')planSecs+=e.moving_time||0;});
+  var ws=$('wSum');ws.innerHTML='';
+  [[dur(secs).replace(' h','')||'0','Stunden',planSecs?'geplant '+dur(planSecs).replace(' h',''):''],[fmt(km),'Rad-km',''],[fmt(load),'Load','']].forEach(function(v){
+    var x=el('div','val');x.innerHTML='<b>'+v[0]+'</b><span>'+v[1]+'</span>'+(v[2]?'<em>'+v[2]+'</em>':'');ws.appendChild(x);});
+  var box=$('days');box.innerHTML='';
+  for(var i=0;i<7;i++){
+    var d=addDays(m,i),ds=iso(d);
+    var de=evs.filter(function(e){return e.start_date_local.slice(0,10)===ds;});
+    var da=acts.filter(function(a){return a.start_date_local.slice(0,10)===ds;});
+    var det=el('details','day'+(ds===iso(today)?' today':''));
+    if(ds===iso(today))det.open=true;
+    var sm=el('summary');
+    var dd=el('div','d');dd.innerHTML='<b>'+d.getDate()+'</b><span>'+WDS[d.getDay()]+'</span>';sm.appendChild(dd);
+    var what=el('div','what');
+    var workouts=de.filter(function(e){return e.category!=='NOTE';}),notes=de.filter(function(e){return e.category==='NOTE';});
+    workouts.forEach(function(e){what.appendChild(el('div',null,e.name));});
+    notes.forEach(function(e){what.appendChild(el('div','note',e.name));});
+    if(!de.length&&!da.length)what.appendChild(el('div','note','frei'));
+    if(da.length)what.appendChild(el('div','act',da.map(function(a){return kind(a.type).n+' '+dur(a.moving_time);}).join(' · ')));
+    sm.appendChild(what);
+    var mk=el('div','mark');
+    if(workouts.length){
+      var hit=workouts.every(function(e){var k=kind(e.type).k;return da.some(function(a){return kind(a.type).k===k;});});
+      if(hit){mk.className='mark y';mk.textContent='✓';mk.setAttribute('aria-label','erledigt');}
+      else if(ds<iso(today)){mk.className='mark r';mk.textContent='–';mk.setAttribute('aria-label','nicht gemacht');}
+      else{mk.className='mark n';mk.setAttribute('aria-label','offen');}
+    } else if(da.length){mk.className='mark y';mk.textContent='✓';}
+    sm.appendChild(mk);det.appendChild(sm);
+    var body=el('div','body');
+    de.forEach(function(e){body.appendChild(el('h4',null,e.name));if(e.description)body.appendChild(el('div','desc',e.description));});
+    da.forEach(function(a){body.appendChild(el('h4',null,(a.name||kind(a.type).n)+' · '+a.start_date_local.slice(11,16)+' Uhr'));var x=el('div','done');x.innerHTML=actLine(a);body.appendChild(x);});
+    if(de.length||da.length)det.appendChild(body);
+    box.appendChild(det);
+  }
+}
+$('wPrev').onclick=function(){weekStart=addDays(weekStart,-7);renderWeek();};
+$('wNext').onclick=function(){weekStart=addDays(weekStart,7);renderWeek();};
+
+/* ---------- Diagramme ---------- */
+var NS='http://www.w3.org/2000/svg';
+function sv(tag,attrs,parent){var e=document.createElementNS(NS,tag);for(var k in attrs)e.setAttribute(k,attrs[k]);if(parent)parent.appendChild(e);return e;}
+function niceTicks(lo,hi,n){var span=hi-lo||1,step=Math.pow(10,Math.floor(Math.log10(span/n)));var err=span/n/step;
+  step*=err>=7.5?10:err>=3.5?5:err>=1.5?2:1;var t=[];for(var v=Math.ceil(lo/step)*step;v<=hi+1e-9;v+=step)t.push(+v.toFixed(6));return t;}
+function attachTip(box,svg,W,xs,fn){
+  var tip=el('div','tip');box.appendChild(tip);
+  var cross=sv('line',{y1:6,y2:0,stroke:'var(--muted)','stroke-width':1,'stroke-dasharray':'3 3',opacity:0},svg);
+  function move(ev){
+    var r=svg.getBoundingClientRect(),px=(ev.clientX-r.left)/r.width*W,best=0,bd=1e9;
+    xs.forEach(function(x,i){var dd=Math.abs(x-px);if(dd<bd){bd=dd;best=i;}});
+    var info=fn(best);if(!info)return;
+    cross.setAttribute('x1',xs[best]);cross.setAttribute('x2',xs[best]);cross.setAttribute('y2',info.y2);cross.setAttribute('opacity',1);
+    tip.innerHTML=info.html;tip.style.display='block';
+    var left=xs[best]/W*r.width;left=Math.max(60,Math.min(r.width-60,left));tip.style.left=left+'px';
+  }
+  function out(){tip.style.display='none';cross.setAttribute('opacity',0);}
+  svg.addEventListener('pointermove',move);svg.addEventListener('pointerdown',move);
+  svg.addEventListener('pointerleave',out);
+}
+function dshort(s){var d=parse(s);return d.getDate()+'.'+(d.getMonth()+1)+'.';}
+function lineChart(box,rows,series,opt){
+  box.innerHTML='';opt=opt||{};
+  var W=340,H=opt.h||170,L=30,R=opt.r||46,T=10,B=22;
+  var vals=[];series.forEach(function(s){rows.forEach(function(r){var v=s.get(r);if(v!=null)vals.push(v);});});
+  if(opt.ref!=null)vals.push(opt.ref);
+  if(!vals.length){box.appendChild(el('p','empty','Noch keine Daten.'));return;}
+  var lo=Math.min.apply(null,vals),hi=Math.max.apply(null,vals),pad_=(hi-lo)*0.12||2;lo-=pad_;hi+=pad_;
+  var ticks=niceTicks(lo,hi,4);
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':opt.label||''});
+  var x=function(i){return L+(W-L-R)*(rows.length<2?0.5:i/(rows.length-1));},y=function(v){return T+(H-T-B)*(1-(v-lo)/(hi-lo));};
+  var g=sv('g',{'class':'grid'},svg);
+  ticks.forEach(function(t){sv('line',{x1:L,x2:W-R,y1:y(t),y2:y(t)},g);var tx=sv('text',{x:L-6,y:y(t)+4,'text-anchor':'end'},svg);tx.textContent=fmt(t);});
+  var lastMonth=-1;rows.forEach(function(r,i){var d=parse(r.id);if(d.getDate()<=7&&d.getMonth()!==lastMonth&&i>2){lastMonth=d.getMonth();
+    var tx=sv('text',{x:x(i),y:H-6,'text-anchor':'middle'},svg);tx.textContent=MON[d.getMonth()].slice(0,3);}else if(d.getDate()<=7)lastMonth=d.getMonth();});
+  if(opt.ref!=null)sv('line',{x1:L,x2:W-R,y1:y(opt.ref),y2:y(opt.ref),stroke:'var(--ink)','stroke-width':1.2,'stroke-dasharray':'4 4',opacity:.55},svg);
+  series.forEach(function(s){
+    if(s.dots){rows.forEach(function(r,i){var v=s.get(r);if(v!=null)sv('circle',{cx:x(i),cy:y(v),r:2.2,fill:s.color,opacity:.38},svg);});return;}
+    var d='',pen=false;rows.forEach(function(r,i){var v=s.get(r);if(v==null){pen=false;return;}d+=(pen?'L':'M')+x(i).toFixed(1)+' '+y(v).toFixed(1);pen=true;});
+    sv('path',{d:d,fill:'none',stroke:s.color,'stroke-width':2.2,'stroke-linejoin':'round','stroke-linecap':'round','stroke-dasharray':s.dash||''},svg);
+    for(var i=rows.length-1;i>=0;i--){var v=s.get(rows[i]);if(v!=null){
+      sv('circle',{cx:x(i),cy:y(v),r:3.5,fill:s.color,stroke:'var(--surface)','stroke-width':2},svg);
+      var tx=sv('text',{x:x(i)+7,y:y(v)+4+(s.dy||0),'class':'lbl'},svg);tx.textContent=fmt(v,s.dec||0);break;}}
+  });
+  box.appendChild(svg);
+  attachTip(box,svg,W,rows.map(function(r,i){return x(i);}),function(i){
+    var r=rows[i],h='<b>'+dshort(r.id)+'</b>';series.forEach(function(s){var v=s.tipGet?s.tipGet(r):s.get(r);if(v!=null)h+='<br>'+s.name+' '+fmt(v,s.dec||0);});
+    return {html:h,y2:H-B};});
+}
+function roll(rows,key,n){return rows.map(function(r,i){var a=[];for(var j=Math.max(0,i-n+1);j<=i;j++)if(rows[j][key]!=null)a.push(rows[j][key]);return a.length>=3?a.reduce(function(p,c){return p+c;},0)/a.length:null;});}
+function barChart(box,labels,vals,opt){
+  box.innerHTML='';
+  var W=340,H=170,L=34,R=6,T=14,B=22,n=vals.length,max=Math.max.apply(null,vals.concat([opt.ref||0,1]));
+  var ticks=niceTicks(0,max*1.08,4),top=ticks[ticks.length-1]>max?ticks[ticks.length-1]:max*1.08;
+  var svg=sv('svg',{viewBox:'0 0 '+W+' '+H,role:'img','aria-label':opt.label});
+  var bw=(W-L-R)/n,y=function(v){return T+(H-T-B)*(1-v/top);};
+  var g=sv('g',{'class':'grid'},svg);
+  ticks.forEach(function(t){sv('line',{x1:L,x2:W-R,y1:y(t),y2:y(t)},g);var tx=sv('text',{x:L-6,y:y(t)+4,'text-anchor':'end'},svg);tx.textContent=fmt(t);});
+  if(opt.ref){sv('line',{x1:L,x2:W-R,y1:y(opt.ref),y2:y(opt.ref),stroke:'var(--ink)','stroke-width':1.2,'stroke-dasharray':'4 4',opacity:.55},svg);
+    var rt=sv('text',{x:W-R,y:y(opt.ref)-5,'text-anchor':'end'},svg);rt.textContent='Soll '+fmt(opt.ref);}
+  var xs=[];
+  vals.forEach(function(v,i){
+    var cx=L+bw*i+bw/2;xs.push(cx);
+    if(v>0){var h=Math.max(2,y(0)-y(v)),w=Math.min(18,bw-6),x0=cx-w/2,y0=y(0)-h,r=Math.min(4,w/2,h);
+      sv('path',{d:'M'+x0+' '+y(0)+'V'+(y0+r)+'Q'+x0+' '+y0+' '+(x0+r)+' '+y0+'H'+(x0+w-r)+'Q'+(x0+w)+' '+y0+' '+(x0+w)+' '+(y0+r)+'V'+y(0)+'Z',
+        fill:i===opt.hi?'var(--accent)':'color-mix(in srgb,var(--accent) 55%,var(--surface))'},svg);}
+    var tx=sv('text',{x:cx,y:H-6,'text-anchor':'middle'},svg);tx.textContent=labels[i];
+  });
+  box.appendChild(svg);
+  attachTip(box,svg,W,xs,function(i){return {html:'<b>'+MON[i]+'</b><br>'+fmt(vals[i])+' km',y2:H-B};});
+}
+
+/* ---------- Übersicht ---------- */
+function renderOverview(){
+  var yr=today.getFullYear(),y0=yr+'-01-01';
+  var rides=cache.acts.filter(function(a){return isBike(a.type)&&a.start_date_local>=y0;});
+  var km=0,out=0,ind=0,grv=0,months=[0,0,0,0,0,0,0,0,0,0,0,0];
+  rides.forEach(function(a){var k=(a.distance||0)/1000;km+=k;months[+a.start_date_local.slice(5,7)-1]+=k;
+    if(a.type==='VirtualRide')ind+=k;else if(a.type==='GravelRide')grv+=k;else out+=k;});
+  $('yTitle').textContent='Rad-Kilometer '+yr;
+  var doy=Math.round((today-new Date(yr,0,1))/864e5)+1,days=(new Date(yr+1,0,1)-new Date(yr,0,1))/864e5;
+  var soll=goal*doy/days,diff=km-soll;
+  var b=$('yearKm');
+  b.innerHTML='<div class="stone"><svg viewBox="0 0 86 100" aria-hidden="true"><path d="M8 100V34C8 15 23 4 43 4s35 11 35 30v66z" fill="var(--paper)" stroke="var(--line)" stroke-width="2"/>'+
+    '<path d="M8 34C8 15 23 4 43 4s35 11 35 30z" fill="var(--accent)"/><text x="43" y="27" text-anchor="middle" fill="#fff" style="font:700 15px var(--cond)">km</text>'+
+    '<text x="43" y="70" text-anchor="middle" fill="var(--ink)" style="font:700 '+(km>=10000?20:24)+'px var(--cond)">'+fmt(km)+'</text></svg>'+
+    '<div><div class="big">'+fmt(km)+'<small>km</small></div><div class="sub">'+(goal?'Ziel '+fmt(goal)+' km · '+(diff>=0?fmt(diff)+' km vor dem Soll':fmt(-diff)+' km hinter dem Soll'):'Kein Jahresziel gesetzt')+'</div></div></div>'+
+    (goal?'<div class="track"><div class="fill" style="width:'+Math.min(100,km/goal*100)+'%"></div><div class="soll" style="left:calc('+Math.min(100,soll/goal*100)+'% - 1px)" title="Soll heute"></div></div>'+
+    '<div class="legend"><span>0</span><span>Strich = Soll bis heute ('+fmt(soll)+' km)</span><span>'+fmt(goal)+'</span></div>':'')+
+    '<div class="split"><span><b>'+fmt(out)+'</b> km Rennrad</span><span><b>'+fmt(ind)+'</b> km indoor</span>'+(grv>0?'<span><b>'+fmt(grv)+'</b> km Gravel</span>':'')+'</div>';
+  barChart($('cMonths'),MONS,months.map(function(v){return Math.round(v);}),{label:'Rad-Kilometer pro Monat',hi:today.getMonth(),ref:goal?goal/12:0});
+
+  var rows=cache.well.slice();
+  lineChart($('cFit'),rows,[
+    {name:'Fitness',color:'var(--accent)',get:function(r){return r.ctl;},dec:0},
+    {name:'Ermüdung',color:'var(--s2)',get:function(r){return r.atl;},dash:'5 4',dec:0,dy:0}
+  ],{label:'Fitness und Ermüdung, letzte 90 Tage'});
+  var rr=roll(rows,'restingHR',7),rh=roll(rows,'hrv',7);
+  var rowsR=rows.map(function(r,i){return {id:r.id,v:r.restingHR,a:rr[i]};}),rowsH=rows.map(function(r,i){return {id:r.id,v:r.hrv,a:rh[i]};});
+  lineChart($('cRhr'),rowsR,[{name:'Tag',color:'var(--accent)',dots:true,get:function(r){return r.v;}},{name:'Ø 7 Tage',color:'var(--accent)',get:function(r){return r.a;},dec:1}],{ref:48,h:150,label:'Ruhepuls, letzte 90 Tage'});
+  lineChart($('cHrv'),rowsH,[{name:'Tag',color:'var(--s2)',dots:true,get:function(r){return r.v;}},{name:'Ø 7 Tage',color:'var(--s2)',get:function(r){return r.a;},dec:1}],{ref:40,h:150,label:'HRV, letzte 90 Tage'});
+}
+
+/* ---------- Ansichten ---------- */
+var current='heute';
+function render(){
+  $('kicker').textContent=longDate(today);
+  renderToday();renderWeek();if(current==='uebersicht')renderOverview();
+}
+var TITLES={heute:'Heute',woche:'Woche',uebersicht:'Übersicht'};
+document.querySelectorAll('.tabs button').forEach(function(b){b.onclick=function(){
+  current=b.dataset.v;
+  document.querySelectorAll('.tabs button').forEach(function(x){x.setAttribute('aria-selected',x===b);});
+  document.querySelectorAll('.view').forEach(function(v){v.classList.toggle('active',v.id==='v-'+current);});
+  $('htitle').textContent=TITLES[current];
+  if(current==='uebersicht')renderOverview();
+  window.scrollTo(0,0);
+};});
+$('btnReload').onclick=function(){refresh();};
+$('btnSettings').onclick=function(){$('fAth').value=icu.ath;$('fKey').value=icu.key;$('fGoal').value=goal;$('dlg').showModal();};
+$('dlg').addEventListener('close',function(){
+  if($('dlg').returnValue!=='save')return;
+  icu={ath:$('fAth').value.trim(),key:$('fKey').value.trim()};save(KEY_I,icu);
+  goal=Math.max(0,parseInt($('fGoal').value,10)||0);save(KEY_G,goal);
+  cache.events={};refresh();
+});
+document.addEventListener('visibilitychange',function(){
+  if(document.visibilityState!=='visible')return;
+  var n=new Date();n=new Date(n.getFullYear(),n.getMonth(),n.getDate());
+  if(n.getTime()!==today.getTime()){today=n;weekStart=monday(today);cache.events={};}
+  if(Date.now()-cache.at>10*60*1000)refresh();
+});
+
+if(cache.at)render();else render();
+refresh();
+if(!DEMO&&'serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(function(){});
+})();
+</script>
+</body>
+</html>
